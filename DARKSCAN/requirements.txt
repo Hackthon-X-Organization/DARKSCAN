@@ -1,0 +1,22 @@
+# DARKSCAN runtime dependencies
+# Python 3.10+ required (tomllib is stdlib from 3.11+; we polyfill via tomli on 3.10)
+
+# GUI toolkit
+PySide6>=6.5,<7
+
+# PDF reports
+reportlab>=4.0
+
+# HTML reports
+Jinja2>=3.1
+
+# pyproject parsing on Python 3.10 (tomllib is stdlib from 3.11)
+tomli>=2.0; python_version < "3.11"
+
+# External scanners (optional — DARKSCAN detects them at runtime)
+# bandit
+# semgrep
+# ruff
+# eslint  (node)
+# gitleaks
+# osv-scanner
