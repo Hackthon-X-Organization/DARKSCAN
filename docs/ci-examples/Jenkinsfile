@@ -1,0 +1,50 @@
+// Jenkins pipeline security gate for DARKSCAN.
+//
+// Exit codes: 0 = ok, 3 = gate tripped, 4 = scan error (see README).
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        // Keep report artifacts even for failed builds.
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install DARKSCAN') {
+            steps {
+                sh '''
+                    python3 -m venv .darkscan-venv
+                    . .darkscan-venv/bin/activate
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('DARKSCAN security gate') {
+            steps {
+                sh '''
+                    . .darkscan-venv/bin/activate
+                    # Fail the stage (exit 3) when an open HIGH+ finding exists.
+                    python run.py --cli . --profile standard \\
+                        --fail-on high \\
+                        --report-dir darkscan-reports
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'darkscan-reports/**', allowEmptyArchive: true
+        }
+    }
+}

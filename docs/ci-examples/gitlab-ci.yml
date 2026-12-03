@@ -1,0 +1,30 @@
+# GitLab CI security gate for DARKSCAN.
+#
+# Exit codes: 0 = ok, 3 = gate tripped, 4 = scan error (see README).
+# Informational findings never fail the build; informational/low are always
+# below every gate level except an explicit --fail-on informational.
+
+stages:
+  - security
+
+darkscan-scan:
+  stage: security
+  image: python:3.12-slim
+  variables:
+    GIT_DEPTH: 0            # full history for the git-history secret engine
+  before_script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - python run.py --cli . --profile standard
+        --fail-on high
+        --report-dir darkscan-reports
+  artifacts:
+    when: always
+    paths:
+      - darkscan-reports/
+    reports:
+      sast: darkscan-reports/darkscan-*.sarif
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

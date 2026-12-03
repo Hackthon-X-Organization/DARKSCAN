@@ -1,0 +1,14 @@
+# DARKSCAN self-scan ignore list (gitleaks convention, honored by the
+# built-in gitleaks integration and by gitleaks >= 8.10 itself).
+#
+# The entries below are the INTENTIONALLY vulnerable detection-test fixtures
+# under tests/fixtures/ (see tests/fixtures/README.md). These files MUST
+# contain credential-shaped strings — they are the input that proves the
+# secret scanners detect real secrets. They are never executed and contain
+# only fabricated values, so they are not actual leaks.
+#
+# Fingerprint format: [<commit>:]<file>:<line>:<ruleID>
+tests/fixtures/vulnerable.js:15:generic-api-key
+tests/fixtures/vulnerable.py:15:generic-api-key
+tests/fixtures/vulnerable.py:19:aws-access-token
+tests/fixtures/vulnerable.py:82:aws-access-token

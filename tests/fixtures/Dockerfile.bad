@@ -1,0 +1,11 @@
+# Intentionally vulnerable Dockerfile used by tests.
+# DO NOT COPY INTO A REAL PROJECT.
+
+FROM python:3.9-slim
+USER root
+WORKDIR /app
+COPY . /app
+RUN pip install flask==2.0.0
+ADD https://example.com/some-script.sh /tmp/script.sh
+RUN chmod 777 /app
+CMD ["python", "app.py"]
